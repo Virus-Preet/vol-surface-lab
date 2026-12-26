@@ -1,0 +1,58 @@
+{
+  "BTC": {
+    "n_expiries_chain": 12,
+    "n_expiries_panel": 11,
+    "n_quotes_chain": 786,
+    "n_quotes_below_1d": 68,
+    "n_panel_rows": 334,
+    "df_min": 0.9999999487515918,
+    "df_max": 1.0000000000000027,
+    "max_abs_rel_diff_F_vs_underlying": 4.067322318723754e-06,
+    "iv_vs_mark_iv_panel": {
+      "n": 668,
+      "median_vol_pts": 0.015177732754367845,
+      "p95_vol_pts": 0.025064774499022335,
+      "max_vol_pts": 0.034724354571080696
+    },
+    "iv_vs_mark_iv_full_chain": {
+      "n": 718,
+      "median_vol_pts": 0.015212336705439089,
+      "p95_vol_pts": 0.02691736231104469,
+      "max_vol_pts": 5.121441597666565
+    },
+    "call_put": {
+      "n_pairs": 334,
+      "median_vol_pts": 2.0067281170099704e-12,
+      "p95_vol_pts": 0.0007782206958878386,
+      "max_vol_pts": 0.015697154411598024
+    }
+  },
+  "ETH": {
+    "n_expiries_chain": 12,
+    "n_expiries_panel": 11,
+    "n_quotes_chain": 610,
+    "n_quotes_below_1d": 62,
+    "n_panel_rows": 235,
+    "df_min": 0.9999999999696833,
+    "df_max": 1.0000000000000007,
+    "max_abs_rel_diff_F_vs_underlying": 6.398771435933703e-06,
+    "iv_vs_mark_iv_panel": {
+      "n": 470,
+      "median_vol_pts": 0.018086758875179854,
+      "p95_vol_pts": 0.030308947733397304,
+      "max_vol_pts": 0.04757739048262266
+    },
+    "iv_vs_mark_iv_full_chain": {
+      "n": 548,
+      "median_vol_pts": 0.018291850636453777,
+      "p95_vol_pts": 0.03102828259144817,
+      "max_vol_pts": 0.04757739048262266
+    },
+    "call_put": {
+      "n_pairs": 235,
+      "median_vol_pts": 8.049116928532385e-13,
+      "p95_vol_pts": 2.7867708141116045e-11,
+      "max_vol_pts": 1.0381251414059989e-09
+    }
+  }
+}

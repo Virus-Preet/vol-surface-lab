@@ -1,0 +1,193 @@
+{
+  "fetched_utc": "2026-12-26T09:08:04+00:00",
+  "files": {
+    "bybit_chain_20261226.parquet": {
+      "rows": 1396,
+      "sha256": "6ce1e81b37a3ec79c592d18559a3bf45e9d4f755a36de2eab941e1ff566b2787"
+    },
+    "deribit_btc_forwards.parquet": {
+      "rows": 1158,
+      "sha256": "58d41659bc29549ab44e569c2be49b5e684ceb24a9c1e91b2d0b6afd8b3810d9"
+    },
+    "deribit_btc_daily.parquet": {
+      "rows": 45448,
+      "sha256": "a3fb40e359d9747628badb14a0bfbe3be976eb0e955dcdcbae874b9bce4010d8"
+    },
+    "deribit_btc_snapshot.parquet": {
+      "rows": 24946,
+      "sha256": "4f7c34f3f4dddb21ab9676e9596cd62c5b4644161ab6c2b3d4c3013f15921313"
+    }
+  },
+  "bybit_snapshot_ms": 1798269957378,
+  "deribit_BTC_trade_iv_check": {
+    "n_trades": 797826,
+    "n_inverted": 793505,
+    "share_inverted": 0.9945840321072514,
+    "median_vol_pts": 0.5487087589621797,
+    "p95_vol_pts": 3.3236984032504413,
+    "max_vol_pts": 764.5532887523434,
+    "median_vol_pts_by_maturity": {
+      "(0.0, 0.0192]": 0.28669557301779225,
+      "(0.0192, 0.0822]": 0.6551521435984559,
+      "(0.0822, 0.493]": 1.1874225367064617,
+      "(0.493, 5.0]": 2.6483914640516693
+    }
+  },
+  "deribit_BTC_forward_routes": {
+    "groups_compared": 307,
+    "median_pairs": 14.0,
+    "median_diff_bps": 3.2210911589536373,
+    "p10_diff_bps": -47.84997379721645,
+    "p90_diff_bps": 57.12125638050403,
+    "corr": 0.9302815413808605,
+    "by_maturity": {
+      "0-7d": {
+        "groups": 36,
+        "median_ratio": 0.9995715320127468,
+        "median_ratio_pairs": 0.9995112503296699,
+        "median_diff_bps": -0.903708875189535
+      },
+      "7-30d": {
+        "groups": 48,
+        "median_ratio": 1.0006966108877535,
+        "median_ratio_pairs": 1.000980044784956,
+        "median_diff_bps": 1.457696829661459
+      },
+      "30-90d": {
+        "groups": 85,
+        "median_ratio": 1.0054175651647554,
+        "median_ratio_pairs": 1.006039128627163,
+        "median_diff_bps": 3.6371326286444017
+      },
+      "90-180d": {
+        "groups": 56,
+        "median_ratio": 1.0144233813741046,
+        "median_ratio_pairs": 1.0173577180830762,
+        "median_diff_bps": 14.011009924479456
+      },
+      "180-400d": {
+        "groups": 82,
+        "median_ratio": 1.0321164988436353,
+        "median_ratio_pairs": 1.0349343216279518,
+        "median_diff_bps": 34.94153400230293
+      }
+    }
+  },
+  "deribit_BTC_intraday_drift": {
+    "groups": 823,
+    "bucket_hours": 4.0,
+    "k_max": 0.15,
+    "min_vega_usd": 20.0,
+    "median_sd_vol_pts": 1.2497115810672372,
+    "p75_sd_vol_pts": 2.302845751550893,
+    "by_maturity": {
+      "0-7d": {
+        "groups": 222,
+        "median_sd_vol_pts": 1.9162373592892883,
+        "p75_sd_vol_pts": 3.293008132139013
+      },
+      "7-30d": {
+        "groups": 217,
+        "median_sd_vol_pts": 1.2399265380194175,
+        "p75_sd_vol_pts": 2.449716252668788
+      },
+      "30-90d": {
+        "groups": 176,
+        "median_sd_vol_pts": 0.9032845776939559,
+        "p75_sd_vol_pts": 1.8412383013386835
+      },
+      "90-180d": {
+        "groups": 91,
+        "median_sd_vol_pts": 0.9771482275657227,
+        "p75_sd_vol_pts": 1.7551469780957507
+      },
+      "180-400d": {
+        "groups": 117,
+        "median_sd_vol_pts": 0.9139673677404574,
+        "p75_sd_vol_pts": 1.716806542033253
+      }
+    }
+  },
+  "deribit_BTC_daily": {
+    "window_hours": null,
+    "rows": 45448,
+    "trades": 797826,
+    "forward_check": {
+      "groups_compared": 209,
+      "pairs_total": 10291,
+      "pairs_time_matched": 1600,
+      "median_pairs": 3.0,
+      "median_diff_bps": -2.345573923369093,
+      "p10_diff_bps": -85.81767053467226,
+      "p90_diff_bps": 107.5351413561374,
+      "corr": 0.48861148506016955,
+      "median_F_over_index": 1.0025397016830409,
+      "max_F_over_index": 1.043403816539094
+    },
+    "call_put": {
+      "n_pairs": 10291,
+      "median_vol_pts": 1.891898568216832,
+      "p95_vol_pts": 54.07502591038618,
+      "max_vol_pts": 699.0744775513901
+    },
+    "panel_iv_vs_theirs": {
+      "n": 41095,
+      "median_vol_pts": 0.08862519087251552,
+      "p95_vol_pts": 2.8598423424081822,
+      "max_vol_pts": 389.5032541023784
+    },
+    "taker_bounce": {
+      "n_buy_days": 22144,
+      "n_sell_days": 22695,
+      "buy_mean_vol_pts": 2.2325192931504643,
+      "sell_mean_vol_pts": 0.2383915849868457,
+      "round_trip_vol_pts": 1.9941277081636186,
+      "median_abs_dev_vol_pts": 0.29823510128134667
+    }
+  },
+  "deribit_BTC_snapshot": {
+    "window_hours": 2.0,
+    "rows": 24946,
+    "trades": 166455,
+    "forward_check": {
+      "groups_compared": 307,
+      "pairs_total": 3557,
+      "pairs_time_matched": 2090,
+      "median_pairs": 4.0,
+      "median_diff_bps": 0.09764224027986046,
+      "p10_diff_bps": -40.119725852778565,
+      "p90_diff_bps": 44.10109016276653,
+      "corr": 0.8705980330091211,
+      "median_F_over_index": 1.0018058175797229,
+      "max_F_over_index": 1.0656356442170734
+    },
+    "call_put": {
+      "n_pairs": 3557,
+      "median_vol_pts": 1.1819201108556054,
+      "p95_vol_pts": 17.233040976260213,
+      "max_vol_pts": 200.90222179621153
+    },
+    "panel_iv_vs_theirs": {
+      "n": 22652,
+      "median_vol_pts": 0.08293425042406599,
+      "p95_vol_pts": 1.6251655072054043,
+      "max_vol_pts": 153.76354896568535
+    },
+    "taker_bounce": {
+      "n_buy_days": 12436,
+      "n_sell_days": 12150,
+      "buy_mean_vol_pts": 0.7337359572215472,
+      "sell_mean_vol_pts": -0.6499836841891625,
+      "round_trip_vol_pts": 1.3837196414107096,
+      "median_abs_dev_vol_pts": 0.3312167248579967
+    }
+  },
+  "deribit_BTC_window": {
+    "days": 90,
+    "hours_per_day": 24,
+    "first_day": "20260927",
+    "last_day": "20261225",
+    "trades": 797826,
+    "instruments": 4987
+  }
+}

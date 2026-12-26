@@ -1,0 +1,24 @@
+{
+  "BTC": {
+    "n_expiries": 11,
+    "max_rel_repricing_error": 7.050780338028856e-05,
+    "min_density": 4.553999444244062e-195,
+    "min_density_in_range": 1.192556834380074e-33,
+    "mass_range": [
+      0.9994455914572189,
+      1.0000000416666674
+    ],
+    "max_abs_wing_gap_vol_pts": 14.428193513578414
+  },
+  "ETH": {
+    "n_expiries": 11,
+    "max_rel_repricing_error": 7.575471228502307e-05,
+    "min_density": 1.8206364342616538e-132,
+    "min_density_in_range": 3.6622559912418835e-23,
+    "mass_range": [
+      0.9999171913804378,
+      1.0000000416666672
+    ],
+    "max_abs_wing_gap_vol_pts": 16.8037858096608
+  }
+}
