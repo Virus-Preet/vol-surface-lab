@@ -1,5 +1,9 @@
 # Vol Surface Lab
 
+[![CI](https://github.com/Virus-Preet/vol-surface-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/Virus-Preet/vol-surface-lab/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![77 tests](https://img.shields.io/badge/tests-77%20passing-brightgreen)](#validation-anchors)
+
 Arbitrage-free implied volatility surfaces from free public option data: SSVI
 calibration, risk-neutral density extraction, and a formally tested
 relative-value signal.

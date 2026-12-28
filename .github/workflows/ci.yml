@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "30 6 * * 1"  # Mondays 06:30 UTC, after factor-zoo-lab
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # The frozen parquet in data/frozen/ ships in the repo, so the suite runs
+      # without any download; the raw responses are re-fetchable and not needed.
+      - name: Run test suite
+        run: python -m pytest -q
+
+  # Off push events: a full rebuild is ~30 min on 10 cores and network-bound at
+  # the fetch step, so it belongs on a weekly schedule, not on every commit.
+  reproduce:
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Rebuild results/ and figures/ from the frozen data
+        run: python run_all.py
+
+      - name: Check the rebuilt artefacts against the README
+        run: python -m pytest -q
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: regenerated
+          path: |
+            results/
+            figures/
