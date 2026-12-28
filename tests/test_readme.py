@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import math
 import re
+import subprocess
 from pathlib import Path
 
 import pandas as pd
@@ -84,7 +85,12 @@ def test_pinned_data_files_are_the_ones_the_readme_lists():
 
 def test_every_referenced_file_exists():
     for path in sorted(set(re.findall(r"`((?:results|figures|data)/[\w./-]+)`", README_RAW))):
-        assert (ROOT / path).exists(), path
+        if (ROOT / path).exists():
+            continue
+        # `data/raw/` is quoted by the README and deliberately absent from a clean
+        # clone; only a git-ignored path may be missing, so a typo still fails.
+        ignored = subprocess.run(["git", "check-ignore", "-q", "--", path], cwd=ROOT)
+        assert ignored.returncode == 0, path
 
 
 def test_surface_ladder_table():
