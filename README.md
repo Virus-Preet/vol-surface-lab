@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Virus-Preet/vol-surface-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/Virus-Preet/vol-surface-lab/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![77 tests](https://img.shields.io/badge/tests-77%20passing-brightgreen)](#validation-anchors)
+[![89 tests](https://img.shields.io/badge/tests-89%20passing-brightgreen)](#validation-anchors)
 
 Arbitrage-free implied volatility surfaces from free public option data: SSVI
 calibration, risk-neutral density extraction, and a formally tested
@@ -29,7 +29,8 @@ One pinned dataset answers three questions:
 | Signal | φ = 0.4234 per day (t = 11.22), reliability 0.7968, 32 of 60 variants survive Benjamini-Yekutieli |
 
 Every number in this file is re-derived from the artifacts in `results/` by
-`tests/test_readme.py`; if an artifact changes, that test fails.
+`tests/test_readme.py`, and the inputs behind them are re-run against
+`data/frozen/` by `tests/test_frozen_inputs.py`; if either drifts, the suite fails.
 
 ## Quick start
 
@@ -372,7 +373,7 @@ src/signal.py           cross-fitting, split-half, persistence, grid, bootstrap
 src/stats.py            Newey-West, BH/BY/Holm/Bonferroni, max-t bootstrap
 src/analysis.py         the four sections and every artifact
 src/figures.py          the six figures, from artifacts only
-tests/                  unit tests on known answers + the README check
+tests/                  unit tests + the README check + the frozen-input check
 data/frozen/            the pinned inputs and their manifest
 results/                every artifact quoted above
 figures/                fig01..fig06
