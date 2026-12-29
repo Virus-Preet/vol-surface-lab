@@ -4,6 +4,10 @@ The README is only allowed to state what an artefact says. Each test below
 rebuilds the formatted string from the artefact and asserts that the string is
 present in ``README.md``, so a stale number fails the suite instead of being
 published. Unicode minus signs in the README are normalised to ASCII first.
+
+The last group checks the README's claims about the repository itself: every path
+it quotes is committed, the layout block names every module that ships, and the
+test-count badge is what pytest actually collects.
 """
 from __future__ import annotations
 
@@ -11,6 +15,7 @@ import json
 import math
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -81,16 +86,6 @@ def test_pinned_data_files_are_the_ones_the_readme_lists():
     assert f"{daily['first_day']} to {daily['last_day']}" in README
     assert f"{daily['days']} days, {daily['trades']:,} trades, {daily['instruments']:,} instruments" \
         in README
-
-
-def test_every_referenced_file_exists():
-    for path in sorted(set(re.findall(r"`((?:results|figures|data)/[\w./-]+)`", README_RAW))):
-        if (ROOT / path).exists():
-            continue
-        # `data/raw/` is quoted by the README and deliberately absent from a clean
-        # clone; only a git-ignored path may be missing, so a typo still fails.
-        ignored = subprocess.run(["git", "check-ignore", "-q", "--", path], cwd=ROOT)
-        assert ignored.returncode == 0, path
 
 
 def test_surface_ladder_table():
@@ -310,3 +305,107 @@ def test_validation_anchors():
     assert f"Correlation {fwd['corr']:.3f} over {fwd['groups_compared']} groups" in README
     worst = max(v["max_rel_repricing_error"] for v in DENSITY.values())
     assert f"Repricing error {sci(worst, 2)}" in README
+
+
+# --------------------------------------------------------------------------- #
+# what the README claims about the repository itself
+# --------------------------------------------------------------------------- #
+EXTENSIONS = ("py", "json", "csv", "parquet", "png", "md", "txt", "yml", "yaml", "ipynb")
+
+# Absolute URLs are removed before path extraction, and the pattern stops at ``)``,
+# ``>``, ``]`` and whitespace so stripping a badge URL cannot also swallow the
+# relative target that follows it: ``[![License: MIT](https://...svg)](LICENSE)``.
+_NO_URL = re.sub(r"\b\w+://[^\s)<>\]]+", " ", README_RAW)
+_FILE = re.compile(r"(?<![\w./-])((?:[\w.-]+/)*[\w.-]+\.(?:" + "|".join(EXTENSIONS)
+                   + r"))(?![\w./-])")
+_DIR = re.compile(r"(?<![\w./-])((?:[\w.-]+/)+)(?![\w./-])")
+_LINK = re.compile(r"\]\(([\w./-]+)\)")
+
+
+def _tracked() -> set[str]:
+    run = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True)
+    assert run.returncode == 0, "git ls-files failed; run the suite inside a clone"
+    return set(run.stdout.split())
+
+
+def _ignored(path: str) -> bool:
+    return subprocess.run(["git", "check-ignore", "-q", "--", path], cwd=ROOT).returncode == 0
+
+
+def test_every_path_the_readme_quotes_is_committed():
+    """The README may only point at files the repository actually ships.
+
+    The first version of this check scanned only ``results/``, ``figures/`` and
+    ``data/``, so it could not see a typo in ``src/ssvi.py``, a renamed module, or a
+    link to a file that exists only on the author's machine. Every path-shaped token
+    in the README is now resolved against ``git ls-files``.
+    """
+    tracked = _tracked()
+    by_base: dict[str, list[str]] = {}
+    for path in sorted(tracked):
+        by_base.setdefault(Path(path).name, []).append(path)
+
+    quoted = set(_FILE.findall(_NO_URL)) | set(_LINK.findall(_NO_URL))
+    assert len(quoted) >= 25, f"only {len(quoted)} quoted paths found; the extractor broke"
+    for token in sorted(quoted):
+        if token.endswith("/"):
+            continue
+        # A bare name is how the data table lists the frozen files; it has to be
+        # unambiguous, otherwise the README is pointing at nothing in particular.
+        hits = [token] if "/" in token else by_base.get(token, [])
+        assert len(hits) == 1, f"`{token}` matches {len(hits)} tracked files, not 1"
+        assert hits[0] in tracked, f"`{token}` is quoted but not committed"
+
+
+def test_every_directory_the_readme_quotes_ships_or_is_ignored():
+    """A quoted directory either holds committed files or is deliberately ignored.
+
+    ``data/raw/`` is the one exception the README states outright: it is the
+    re-fetchable response cache, and its absence is what makes a clean clone work.
+    """
+    tracked = _tracked()
+    dirs = {d for d in _DIR.findall(_NO_URL) if d.count("/") <= 2}
+    assert dirs, "no quoted directories found; the extractor broke"
+    for name in sorted(dirs):
+        if (ROOT / name).is_dir():
+            assert any(t.startswith(name) for t in tracked), f"`{name}` holds no committed file"
+        else:
+            assert _ignored(name), f"`{name}` is quoted, absent, and not git-ignored"
+
+
+def test_the_layout_block_lists_every_module_that_ships():
+    """Both directions: a ``src/`` module the README forgot, or one it invented."""
+    block = re.search(r"## Repository layout\n\n```(.*?)```", README_RAW, re.S)
+    assert block, "the Repository layout section is gone"
+    listed = {m for m in re.findall(r"^\s*([\w./-]+\.py)", block.group(1), re.M)
+              if m.startswith("src/")}
+    shipped = {t for t in _tracked() if t.startswith("src/") and t.endswith(".py")}
+    # __init__.py is an empty package marker with no role to describe.
+    assert shipped - {"src/__init__.py"} == listed, (
+        f"unlisted {sorted(shipped - listed)}, not in src {sorted(listed - shipped)}")
+
+
+def test_the_ci_badge_points_at_a_committed_workflow():
+    names = set(re.findall(r"actions/workflows/([^/]+)/badge\.svg", README_RAW))
+    assert names == {"ci.yml"}, f"README badges cover {sorted(names)}"
+    for name in names:
+        assert f".github/workflows/{name}" in _tracked(), f"{name} is not committed"
+
+
+def test_the_test_count_badge_matches_what_pytest_collects():
+    """The badge states a count no artefact carried, and it is easy to forget.
+
+    Counting ``def test_`` would drift out of agreement with pytest the moment anyone
+    adds ``@pytest.mark.parametrize``, so the number is checked against pytest's own
+    collection. ``--collect-only`` executes nothing, so this cannot recurse.
+    """
+    alt = re.search(r"\[!\[(\d+) tests\]", README_RAW)
+    url = re.search(r"badge/tests-(\d+)%20passing", README_RAW)
+    assert alt and url, "the test-count badge is gone from the README"
+    run = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q", "tests"],
+                         cwd=ROOT, capture_output=True, text=True)
+    assert run.returncode == 0, run.stdout[-2000:] or run.stderr[-2000:]
+    collected = sum(1 for line in run.stdout.splitlines() if "::" in line)
+    assert alt.group(1) == url.group(1), "the badge's alt text and its URL disagree"
+    assert alt.group(1) == str(collected), (
+        f"the README claims {alt.group(1)} tests, pytest collects {collected}")
