@@ -75,9 +75,18 @@ PANEL_NEEDED = ["date", "instrument", "base", "expiry_ms", "strike", "opt_type",
 FORWARD_NEEDED = ["date", "expiry_ms", "T_group", "ratio", "ratio_pairs", "pairs_n"]
 
 
-def same(actual: float, expected: float) -> None:
-    """A published float, re-derived. The tolerance absorbs summation order, not drift."""
-    assert actual == pytest.approx(expected, rel=1e-9, abs=1e-12)
+def same(actual: float, expected: float, floor: float = 0.0) -> None:
+    """A published float, re-derived.
+
+    ``floor`` is an absolute tolerance, and it is needed because a few of these
+    quantities are the residual of an identity rather than a measurement. The Bybit
+    chain is internally consistent, so its call/put parity gap is zero in theory and
+    ~1e-11 vol points in double precision, and the leading digit is libm noise: the
+    published ETH parity p95 of 2.79e-11 came out as 1.48e-11 on Linux runners. A
+    relative tolerance failed there on a difference six orders of magnitude below
+    anything the README claims. Where the claim *is* size, size is what gets pinned.
+    """
+    assert actual == pytest.approx(expected, rel=1e-9, abs=max(1e-12, floor))
 
 
 @pytest.fixture(scope="module")
@@ -220,12 +229,15 @@ def test_the_snapshot_validation_anchors_rebuild_from_the_chain(chain, bybit: di
         quotes, panel = bybit[base]
         got = snapshot_summary(quotes, panel, k_max=K_MAX)
         want = published[base]
-        for key in ("n_expiries_panel", "df_min", "df_max",
-                    "max_abs_rel_diff_F_vs_underlying"):
+        assert int(got["n_expiries_panel"]) == int(want["n_expiries_panel"])
+        for key in ("df_min", "df_max", "max_abs_rel_diff_F_vs_underlying"):
             same(float(got[key]), float(want[key]))
-        for key in ("iv_vs_mark_iv_panel", "call_put"):
-            for field in want[key]:
-                same(float(got[key][field]), float(want[key][field]))
+        for field in want["iv_vs_mark_iv_panel"]:
+            same(float(got["iv_vs_mark_iv_panel"][field]),
+                 float(want["iv_vs_mark_iv_panel"][field]))   # 0.015 vol pts, real
+        for field in want["call_put"]:
+            # A parity gap under 1e-6 vol points is "zero": the README quotes 2.0e-12.
+            same(float(got["call_put"][field]), float(want["call_put"][field]), floor=1e-6)
         assert got["df_min"] <= 1.0 <= got["df_max"], f"{base} discount factor must straddle 1"
 
 
