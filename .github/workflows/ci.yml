@@ -24,6 +24,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Lint
+        run: |
+          pip install ruff==0.17.5
+          ruff check .
+
       # The frozen parquet in data/frozen/ ships in the repo, so the suite runs
       # without any download; the raw responses are re-fetchable and not needed.
       - name: Run test suite

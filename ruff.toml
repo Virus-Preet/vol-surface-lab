@@ -1,0 +1,19 @@
+# Lint gate for the CI `tests` job (the version installed there is pinned in
+# .github/workflows/ci.yml, because ruff's rule set shifts between releases).
+#
+# The selection is the smallest set that catches defects rather than taste:
+# undefined names and unused code (F), the import-order rules (I), and the
+# pycodestyle subsets that flag real problems (E4/E7/E9). E501 is deliberately
+# not selected -- line length is ungated here and in .editorconfig, because the
+# tabular and formula output in this repo legitimately runs wide.
+#
+# `line-length` is not a limit here, it is the width ruff's isort wraps at. 120
+# keeps the existing `from src.x import (...)` blocks intact; at ruff's default
+# 88 it rewrites every wide one into one-name-per-line, which buries the changes
+# that matter.
+
+target-version = "py313"
+line-length = 120
+
+[lint]
+select = ["E4", "E7", "E9", "F", "I"]
