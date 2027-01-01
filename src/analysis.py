@@ -363,7 +363,6 @@ def signal_section(n_jobs: int = 10) -> dict:
     cost = taker_bounce(frame)["round_trip_vol_pts"]
 
     rows = []
-    headline_resid = None
     for benchmark in BENCHMARKS:
         oof = crossfit_residuals(frame, benchmark, n_jobs=n_jobs)
         ins = insample_residuals(frame, benchmark, n_jobs=n_jobs)
@@ -376,7 +375,6 @@ def signal_section(n_jobs: int = 10) -> dict:
                      **{k: v for k, v in pers.items() if k != "slopes"},
                      "phi_corrected": _corrected_phi(pers["phi"], split.get("reliability"))})
         if benchmark == HEADLINE["benchmark"]:
-            headline_resid = oof
             pers["slopes"].to_csv(RESULTS / "signal_persistence.csv", index=False)
             decile_paths(oof).to_csv(RESULTS / "signal_deciles.csv", index=False)
     pd.DataFrame(rows).to_csv(RESULTS / "signal_benchmarks.csv", index=False)

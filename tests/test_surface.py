@@ -36,7 +36,8 @@ def test_atm_total_variance_is_theta():
 def test_ssvi_derivatives_match_finite_differences():
     k = np.linspace(-1.5, 1.5, 13)
     h = 1e-5
-    w = lambda x: total_variance(x, 0.05, RHO, ETA, GAMMA)
+    def w(x):
+        return total_variance(x, 0.05, RHO, ETA, GAMMA)
     fd1 = (w(k + h) - w(k - h)) / (2 * h)
     fd2 = (w(k + h) - 2 * w(k) + w(k - h)) / h ** 2
     assert np.allclose(dw_dk(k, 0.05, RHO, ETA, GAMMA), fd1, rtol=1e-5, atol=1e-9)
@@ -47,7 +48,8 @@ def test_svi_derivatives_match_finite_differences():
     k = np.linspace(-1.5, 1.5, 13)
     a, b, rho, m, s = 0.02, 0.08, -0.3, 0.05, 0.2
     h = 1e-5
-    w = lambda x: svi_w(x, a, b, rho, m, s)
+    def w(x):
+        return svi_w(x, a, b, rho, m, s)
     fd1 = (w(k + h) - w(k - h)) / (2 * h)
     fd2 = (w(k + h) - 2 * w(k) + w(k - h)) / h ** 2
     assert np.allclose(svi_dw_dk(k, a, b, rho, m, s), fd1, rtol=1e-5, atol=1e-9)
