@@ -1,0 +1,24 @@
+# Editor-agnostic formatting rules. Every rule here is one the committed tree
+# already satisfies, so opening a file should never produce a drive-by reformat.
+# Line length is deliberately unbounded: README prose is wrapped by hand, and
+# results/*.csv and long formulas are not.
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+
+[*.py]
+indent_size = 4
+
+[*.{json,yml,yaml,md}]
+indent_size = 2
+
+# Two trailing spaces are a Markdown hard line break, so trimming would change
+# rendering rather than tidy the file.
+[*.md]
+trim_trailing_whitespace = false

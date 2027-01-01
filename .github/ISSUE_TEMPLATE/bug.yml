@@ -1,0 +1,80 @@
+name: Something does not reproduce
+description: A README number that does not come out, a surface that stops being arbitrage-clean, or a test that fails
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Every number in the README is re-derived from `results/` by
+        `tests/test_readme.py`, so a report that one does not reproduce is a precise,
+        checkable claim — please make it one.
+
+        Paste raw output rather than summarising it, and name the file the expectation
+        came from. If the failing test *is* `tests/test_readme.py`, that is already most
+        of the report: say which assertion.
+
+  - type: textarea
+    id: commands
+    attributes:
+      label: The exact commands you ran
+      description: The suite needs no download, so a fresh clone is the useful baseline.
+      render: shell
+      placeholder: |
+        python3 -m venv .venv && . .venv/bin/activate
+        pip install -r requirements.txt
+        python3 -m pytest -q
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: Raw output, including the assertion line pytest printed.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and where that is written
+      description: Quote the README sentence or table row, or name the artefact and key.
+      placeholder: README.md, "Validation anchors" — the median trade-IV difference in vol points.
+    validations:
+      required: true
+
+  - type: input
+    id: scope
+    attributes:
+      label: Where it shows
+      description: Base asset, model and expiry or maturity bucket, if the claim is specific to one.
+      placeholder: BTC, ssvi_surface, T = 0.5
+
+  - type: input
+    id: commit
+    attributes:
+      label: Commit
+      description: Output of `git rev-parse --short HEAD`.
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: >-
+        Operating system and the output of `python -VV`. Some residuals are computed
+        to the last digits of the platform's math library, so this is not filler.
+
+  - type: checkboxes
+    id: inputs
+    attributes:
+      label: State of the tree
+      options:
+        - label: This is a fresh clone; I did not run `python3 run_all.py` first
+          required: false
+        - label: I have not edited anything under `results/` or `figures/`
+          required: false
+        - label: I have not changed `data/frozen/` or its manifest
+          required: false

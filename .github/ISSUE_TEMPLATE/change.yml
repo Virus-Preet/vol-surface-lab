@@ -1,0 +1,59 @@
+name: Propose a change
+description: A model, a benchmark, a validation check, a test, or closing one of the documented limitations
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before filing, read the README's Limitations section. Several things that look
+        like omissions are deliberate scope — one asset in one regime, a measured taker
+        bounce instead of a fill model, no P&L backtest, density wings that are
+        extrapolated beyond the quoted strikes — and they are already recorded as issues
+        labelled `known-limitation`.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong or missing today
+      description: The observable state, not the fix you have in mind.
+    validations:
+      required: true
+
+  - type: textarea
+    id: done
+    attributes:
+      label: What would count as done
+      description: A command that passes, or a test that would fail before and pass after.
+      placeholder: '`python3 -m pytest -q tests/...` passes; before the change it fails on ...'
+    validations:
+      required: true
+
+  - type: textarea
+    id: arbitrage
+    attributes:
+      label: For a model or surface change — what keeps it arbitrage-clean
+      description: >-
+        How the change preserves a non-negative density and a monotone term structure
+        on the checked grid, or which published number moves and why that is still
+        honest.
+
+  - type: textarea
+    id: cost
+    attributes:
+      label: What it costs
+      description: >-
+        Minutes added to `run_all.py`, any new dependency, and every number in
+        README.md or results/ that moves as a result. If it adds a grid variant, say
+        so — the corrections and the joint bootstrap are over the whole family, so one
+        more variant changes them all.
+
+  - type: checkboxes
+    id: checked
+    attributes:
+      label: Prior reading
+      options:
+        - label: I read the Limitations section and no existing open issue covers this
+          required: true
+        - label: I am willing to open the pull request
+          required: false
