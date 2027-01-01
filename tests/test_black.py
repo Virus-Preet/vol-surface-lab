@@ -1,8 +1,7 @@
 import numpy as np
 import pytest
 
-from src.black import (YEAR_MS, black76, forward_from_price, iv_from_price,
-                       iv_from_price_vec, parity_forward, vega)
+from src.black import YEAR_MS, black76, forward_from_price, iv_from_price, iv_from_price_vec, parity_forward, vega
 
 
 def test_put_call_parity():

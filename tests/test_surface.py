@@ -2,9 +2,17 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.ssvi import (SSVIFit, arbitrage_report, d2w_dk2, durrleman_g, dw_dk,
-                      fit_ssvi, fit_ssvi_slice, fit_ssvi_slices,
-                      ssvi_slices_calendar_check, total_variance)
+from src.ssvi import (
+    SSVIFit,
+    arbitrage_report,
+    d2w_dk2,
+    durrleman_g,
+    dw_dk,
+    fit_ssvi,
+    fit_ssvi_slices,
+    ssvi_slices_calendar_check,
+    total_variance,
+)
 from src.svi import fit_svi_slice, svi_calendar_check, svi_d2w_dk2, svi_dw_dk, svi_g, svi_w
 
 THETA = np.array([0.010, 0.025, 0.050, 0.100])

@@ -2,9 +2,16 @@ import numpy as np
 import pytest
 
 from src.black import black76
-from src.density import (call_from_density, lognormal_rnd, moments, put_from_density,
-                         rnd_from_fit, svi_density_diagnostics, ssvi_density_diagnostics,
-                         tail_probs)
+from src.density import (
+    call_from_density,
+    lognormal_rnd,
+    moments,
+    put_from_density,
+    rnd_from_fit,
+    ssvi_density_diagnostics,
+    svi_density_diagnostics,
+    tail_probs,
+)
 from src.ssvi import SSVIFit, fit_ssvi, total_variance
 from src.svi import fit_svi_slice, svi_w
 

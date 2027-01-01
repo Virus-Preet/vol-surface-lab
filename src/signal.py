@@ -28,9 +28,16 @@ import pandas as pd
 from scipy import stats as sps
 
 from src.ssvi import fit_ssvi, fit_ssvi_slice, total_variance
-from src.stats import (benjamini_hochberg, benjamini_yekutieli, bonferroni,
-                       bootstrap_max_t, holm, newey_west_tstat,
-                       pvalues_two_sided, tstat)
+from src.stats import (
+    benjamini_hochberg,
+    benjamini_yekutieli,
+    bonferroni,
+    bootstrap_max_t,
+    holm,
+    newey_west_tstat,
+    pvalues_two_sided,
+    tstat,
+)
 from src.svi import fit_svi_slice, svi_w
 
 BENCHMARKS = ("ssvi_surface", "ssvi_slice", "svi_slice")

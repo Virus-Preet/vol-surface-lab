@@ -22,19 +22,41 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.density import (WIDE_K, lognormal_rnd, rnd_from_fit, rnd_from_variance,  # noqa: E402
-                         ssvi_density_diagnostics, svi_density_diagnostics, tail_probs)
-from src.signal import (BENCHMARKS, crossfit_residuals, decile_paths, fit_error,  # noqa: E402
-                        insample_residuals, multiple_testing, noise_floor_by_vega,
-                        persistence, prepare_panel, split_half, tradability, variant_grid)
+from src.density import (  # noqa: E402
+    WIDE_K,
+    lognormal_rnd,
+    rnd_from_fit,
+    rnd_from_variance,
+    ssvi_density_diagnostics,
+    svi_density_diagnostics,
+    tail_probs,
+)
+from src.signal import (  # noqa: E402
+    BENCHMARKS,
+    crossfit_residuals,
+    decile_paths,
+    fit_error,
+    insample_residuals,
+    multiple_testing,
+    noise_floor_by_vega,
+    persistence,
+    prepare_panel,
+    split_half,
+    tradability,
+    variant_grid,
+)
 from src.snapshot import MIN_T, calibration_panel, chain_quotes  # noqa: E402
-from src.ssvi import (arbitrage_report, fit_ssvi, fit_ssvi_slices,  # noqa: E402
-                      ssvi_slices_calendar_check)
-from src.svi import (fit_svi_slice, svi_calendar_check, svi_d2w_dk2, svi_dw_dk,  # noqa: E402
-                     svi_w)
-from src.validation import (call_put_gap_by_dt, deribit_call_put_consistency,  # noqa: E402
-                            deribit_forward_check, deribit_panel_iv_check, forward_routes_check,
-                            snapshot_summary, taker_bounce)
+from src.ssvi import arbitrage_report, fit_ssvi, fit_ssvi_slices, ssvi_slices_calendar_check  # noqa: E402
+from src.svi import fit_svi_slice, svi_calendar_check, svi_d2w_dk2, svi_dw_dk, svi_w  # noqa: E402
+from src.validation import (  # noqa: E402
+    call_put_gap_by_dt,
+    deribit_call_put_consistency,
+    deribit_forward_check,
+    deribit_panel_iv_check,
+    forward_routes_check,
+    snapshot_summary,
+    taker_bounce,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 FROZEN = ROOT / "data" / "frozen"

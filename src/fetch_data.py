@@ -34,9 +34,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.black import YEAR_MS, forward_from_price, iv_from_price_vec, vega  # noqa: E402
 from src.symbols import parse_bybit_symbol, parse_deribit_symbol  # noqa: E402
-from src.validation import (deribit_call_put_consistency, deribit_forward_check,  # noqa: E402
-                            deribit_panel_iv_check, forward_routes_check, intraday_drift,
-                            taker_bounce, trade_iv_check)
+from src.validation import (  # noqa: E402
+    deribit_call_put_consistency,
+    deribit_forward_check,
+    deribit_panel_iv_check,
+    forward_routes_check,
+    intraday_drift,
+    taker_bounce,
+    trade_iv_check,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"

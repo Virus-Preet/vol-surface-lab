@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.snapshot import calibration_panel, chain_quotes  # noqa: E402
 from src.ssvi import SSVIFit, durrleman_g, total_variance  # noqa: E402
-from src.svi import svi_g, svi_w  # noqa: E402
+from src.svi import svi_w  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 FROZEN = ROOT / "data" / "frozen"

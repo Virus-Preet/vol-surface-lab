@@ -1,8 +1,16 @@
 import numpy as np
 import pytest
 
-from src.stats import (benjamini_hochberg, benjamini_yekutieli, bonferroni,
-                       bootstrap_max_t, holm, newey_west_tstat, pvalues_two_sided, tstat)
+from src.stats import (
+    benjamini_hochberg,
+    benjamini_yekutieli,
+    bonferroni,
+    bootstrap_max_t,
+    holm,
+    newey_west_tstat,
+    pvalues_two_sided,
+    tstat,
+)
 
 
 def test_tstat_of_a_known_mean():

@@ -2,10 +2,21 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.signal import (assign_folds, crossfit_residuals, daily_slopes, decile_paths,
-                        fit_error, insample_residuals, noise_floor_by_vega, persistence,
-                        predict_benchmark, prepare_panel, residual_pairs, split_half,
-                        tradability)
+from src.signal import (
+    assign_folds,
+    crossfit_residuals,
+    daily_slopes,
+    decile_paths,
+    fit_error,
+    insample_residuals,
+    noise_floor_by_vega,
+    persistence,
+    predict_benchmark,
+    prepare_panel,
+    residual_pairs,
+    split_half,
+    tradability,
+)
 
 
 def _frame(n_days: int = 3, n_k: int = 21) -> pd.DataFrame:

@@ -5,8 +5,7 @@ import pytest
 
 from src.black import YEAR_MS, black76
 from src.symbols import expiry_ms
-from src.validation import (call_put_gap_by_dt, forward_routes_check, intraday_drift,
-                            trade_iv_check)
+from src.validation import call_put_gap_by_dt, forward_routes_check, intraday_drift, trade_iv_check
 
 CODE = "26MAR26"
 INDEX = 100000.0
