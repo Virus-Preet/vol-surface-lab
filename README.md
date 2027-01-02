@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Virus-Preet/vol-surface-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/Virus-Preet/vol-surface-lab/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![93 tests](https://img.shields.io/badge/tests-93%20passing-brightgreen)](#validation-anchors)
+[![137 tests](https://img.shields.io/badge/tests-137%20passing-brightgreen)](#validation-anchors)
 
 Arbitrage-free implied volatility surfaces from free public option data: SSVI
 calibration, risk-neutral density extraction, and a formally tested
@@ -31,6 +31,8 @@ One pinned dataset answers three questions:
 Every number in this file is re-derived from the artifacts in `results/` by
 `tests/test_readme.py`, and the inputs behind them are re-run against
 `data/frozen/` by `tests/test_frozen_inputs.py`; if either drifts, the suite fails.
+That is one kind of check; whether `run_all.py` regenerates the committed files at
+all is another, and it is gated by [the reproducibility receipt](#reproducing-the-artifacts).
 
 ## Quick start
 
@@ -38,7 +40,7 @@ Every number in this file is re-derived from the artifacts in `results/` by
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 python3 -m pytest -q          # the suite, including the README check
-python3 run_all.py            # rebuild every artifact and figure (~30 min on 10 cores)
+python3 run_all.py            # rebuild every artifact and figure (255 s, 10-core macOS)
 python3 src/figures.py        # figures only, from the artifacts on disk
 ```
 
@@ -329,6 +331,52 @@ The lab is checked against numbers it did not produce:
 * **Two independent forward routes.** Correlation 0.930 over 307 groups.
 * **The density against the surface it came from.** Repricing error 7.58e-5.
 
+## Reproducing the artefacts
+
+`run_all.py` *overwrites* `results/` and `figures/`, so a green `pytest` after it
+proves the regenerated files are self-consistent — it never sees what was
+committed. `src/repro.py` closes that gap, and the weekly `reproduce` job runs it
+against a snapshot taken before the rebuild:
+
+```bash
+mkdir baseline && cp -R results figures baseline/
+python3 run_all.py
+python3 -m src.repro --baseline baseline --out repro-receipt.json   # exit 1 on drift
+```
+
+Every artifact is graded `identical`, `within-tolerance` or `drift`. A number may
+move by one step in its own last written digit: two floats that round to adjacent
+values are one bit of reduction order apart, which is what BLAS and libm do between
+platforms. A number written without a fractional digit gets no such allowance —
+`n_obs` coming back as 335 instead of 334 is a result change, not noise — and so do
+counts, dates, labels, column names and row order. The parquet density grid holds
+full doubles, where "the last written digit" is not a thing, so it is graded on
+schema and row count exactly and on a 1e-12 relative move per float column instead.
+Figures are graded on pixel geometry rather than bytes, because PNG output depends on
+the renderer build; their SHA-256s are recorded either way. The receipt also carries
+the environment under test and the digest of every frozen input the rebuild consumed,
+so a claim about this repo can be tied to a specific run.
+
+`tests/test_repro.py` (44 cases) tampers with copies of this repo's own artifacts,
+one field at a time — an `n_quotes_chain` off by one, two `surface_fit.csv` rows
+exchanged, a renamed parquet column, a figure with a new pixel size, a dropped file,
+an invented file — so a gate that silently passed everything could not survive its
+own test suite.
+
+[`repro-receipt.json`](repro-receipt.json) is the last verified result: a full
+`run_all.py` rebuild of a clean export of `bc9e64e`, graded against the artifacts
+that export committed.
+
+> **identical** — 24 artifacts, 0 within-tolerance, 0 drift: all 1,709 fields of
+> `results/summary.json`, all 66 cells of `results/surface_fit.csv`, the
+> 161,260-row density grid, and all six figures byte-for-byte. Python 3.13.15,
+> numpy 2.5.4, pandas 3.1.1 on macOS/arm64, `pipeline_seconds` **255 s**.
+
+The weekly `reproduce` job runs the same gate on a Linux runner (Mondays 06:30 UTC)
+and publishes its own receipt as a build artifact, with the verdict table in the run
+summary — cross-platform equality is the claim still owed, since the two runs share
+nothing but the committed artifacts.
+
 ## Limitations
 
 * **The panel is one asset in one regime.** 90 days of BTC only; the ETH chain
@@ -373,7 +421,9 @@ src/signal.py           cross-fitting, split-half, persistence, grid, bootstrap
 src/stats.py            Newey-West, BH/BY/Holm/Bonferroni, max-t bootstrap
 src/analysis.py         the four sections and every artifact
 src/figures.py          the six figures, from artifacts only
-tests/                  unit tests + the README check + the frozen-input check
+src/repro.py            committed-vs-regenerated receipt
+tests/                  unit tests, the README check, the frozen-input check,
+                        and the tamper tests for src/repro.py
 data/frozen/            the pinned inputs and their manifest
 results/                every artifact quoted above
 figures/                fig01..fig06
