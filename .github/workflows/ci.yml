@@ -34,8 +34,10 @@ jobs:
       - name: Run test suite
         run: python -m pytest -q
 
-  # Off push events: a full rebuild is ~30 min on 10 cores and network-bound at
-  # the fetch step, so it belongs on a weekly schedule, not on every commit.
+  # Off push events: a full rebuild took 255 s on a 10-core macOS/arm64 machine
+  # (repro-receipt.json), and the two-core runner has no measured number yet, so the
+  # 240-minute ceiling stays until a scheduled run records one. Not worth running on
+  # every commit either: it rewrites results/ and figures/ for 24 comparisons.
   reproduce:
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
     runs-on: ubuntu-latest
@@ -52,16 +54,74 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Rebuild results/ and figures/ from the frozen data
-        run: python run_all.py
+      # run_all.py overwrites results/ and figures/, so the committed copies have
+      # to be out of the way first or there is nothing left to compare against.
+      - name: Snapshot the committed artefacts
+        run: |
+          mkdir -p baseline
+          cp -R results figures baseline/
 
-      - name: Check the rebuilt artefacts against the README
+      - name: Rebuild results/ and figures/ from the frozen data
+        run: |
+          start=$SECONDS
+          python run_all.py
+          echo "pipeline_seconds=$((SECONDS - start))" >> "$GITHUB_ENV"
+
+      - name: Receipt — regenerated against committed
+        env:
+          PIPELINE_SECONDS: ${{ env.pipeline_seconds }}
+        run: |
+          # Unset means the timing step never ran; record no number rather than a
+          # fabricated one.
+          if [ -n "${PIPELINE_SECONDS:-}" ]; then timing="--pipeline-seconds $PIPELINE_SECONDS"; fi
+          python -m src.repro --baseline baseline --out repro-receipt.json ${timing:-}
+
+      # A different claim from the step above: the suite re-derives the README from
+      # the regenerated files and checks them for internal consistency, which says
+      # nothing about matching what was committed. Ordered after the receipt so a
+      # broken documentation pin cannot hide the drift answer.
+      - name: Check the regenerated artefacts are self-consistent
         run: python -m pytest -q
+
+      - name: Publish the receipt in the run summary
+        if: always()
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, pathlib
+          p = pathlib.Path("repro-receipt.json")
+          if not p.exists():
+              print("### Reproducibility receipt")
+              print()
+              print("No receipt written — the comparison step did not run.")
+              raise SystemExit(0)
+          r = json.loads(p.read_text())
+          env = r["environment"]
+          print("### Reproducibility receipt")
+          print()
+          print(f"**{r['verdict'].upper()}** — {r['summary']}")
+          print()
+          if r.get("pipeline_seconds") is not None:
+              print(f"Pipeline wall clock: **{r['pipeline_seconds']:g} s**")
+              print()
+          print(f"Python {env['python']}, numpy {env['numpy']}, pandas {env['pandas']}"
+                f" on {env['platform']}")
+          print()
+          rows = [a for a in r["artefacts"] if a["status"] != "identical"]
+          if rows:
+              print("| artefact | status | detail |")
+              print("| --- | --- | --- |")
+              for a in rows:
+                  print(f"| `{a['path']}` | {a['status']} | {a['detail']} |")
+                  for f in a.get("worst_fields", [])[:3]:
+                      print(f"| | | {f['field']}: `{f['committed']}` -> `{f['rebuilt']}` ({f['why']}) |")
+          PY
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: regenerated
+          name: repro-receipt
           path: |
+            repro-receipt.json
+            baseline/
             results/
             figures/
