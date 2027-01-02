@@ -72,9 +72,14 @@ jobs:
           PIPELINE_SECONDS: ${{ env.pipeline_seconds }}
         run: |
           # Unset means the timing step never ran; record no number rather than a
-          # fabricated one.
-          if [ -n "${PIPELINE_SECONDS:-}" ]; then timing="--pipeline-seconds $PIPELINE_SECONDS"; fi
-          python -m src.repro --baseline baseline --out repro-receipt.json ${timing:-}
+          # fabricated one. Two branches instead of a split-variable, so the step
+          # behaves the same under a shell that does not word-split expansions.
+          if [ -n "${PIPELINE_SECONDS:-}" ]; then
+            python -m src.repro --baseline baseline --out repro-receipt.json \
+              --pipeline-seconds "$PIPELINE_SECONDS"
+          else
+            python -m src.repro --baseline baseline --out repro-receipt.json
+          fi
 
       # A different claim from the step above: the suite re-derives the README from
       # the regenerated files and checks them for internal consistency, which says
